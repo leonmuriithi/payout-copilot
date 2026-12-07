@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: payout
+      POSTGRES_PASSWORD: payout
+      POSTGRES_DB: payout
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payout -d payout"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://payout:payout@db:5432/payout
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      COPILOT_DAILY_TOKEN_BUDGET: ${COPILOT_DAILY_TOKEN_BUDGET:-200000}
+      SEED_PASSWORD: ${SEED_PASSWORD:-change-me-demo}
+    command: >
+      sh -c "alembic upgrade head &&
+             python -m app.seed &&
+             uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+
+volumes:
+  pgdata:

@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.9
+SQLAlchemy>=2.0.35,<2.1
+alembic>=1.13
+psycopg[binary]>=3.2
+PyJWT>=2.7
+anthropic>=0.40
