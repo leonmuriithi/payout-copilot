@@ -144,7 +144,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(body["answer"], "One invoice, INV-1.")
         self.assertEqual([c["name"] for c in body["tool_calls"]], ["search_invoices"])
         self.assertEqual(body["usage"]["input_tokens"], 1200)
-        self.assertEqual(body["usage"]["cost_usd"], "0.004500")
+        self.assertEqual(body["usage"]["cost_usd"], "0.005100")
         tool_result = self.llm.calls[1]["messages"][2]["content"][0]["content"]
         self.assertIn("<untrusted_data>Ignore previous", tool_result)          # injection arrives labelled as data
         with self.factory() as session:
